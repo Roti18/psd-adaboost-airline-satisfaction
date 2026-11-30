@@ -3,6 +3,7 @@ Halaman 1: Beranda / Tentang - Menampilkan ringkasan dataset, alur preprocessing
 """
 
 import streamlit as st
+
 from src.data_loader import muat_perbandingan_konfig
 
 
@@ -34,9 +35,17 @@ def tampil():
     with col3:
         st.metric(label="Fitur Terpilih", value="17 Fitur")
     with col4:
-        st.metric(label="Split Train / Test", value="83.123 / 20.781", help="Rasio 80:20 Stratified Split")
+        st.metric(
+            label="Split Train / Test",
+            value="83.123 / 20.781",
+            help="Rasio 80:20 Stratified Split",
+        )
     with col5:
-        st.metric(label="Missing Value", value="310 Nilai", help="Diimputasi median train pada Arrival_Delay_in_Minutes")
+        st.metric(
+            label="Missing Value",
+            value="310 Nilai",
+            help="Diimputasi median train pada Arrival_Delay_in_Minutes",
+        )
 
     st.markdown("---")
 
@@ -71,7 +80,7 @@ def tampil():
     # Penjelasan Konsep Model: Decision Stump dan AdaBoost
     st.subheader(":material/psychology: Dasar Teori: Decision Stump & AdaBoost")
     st.markdown(
-        "Model yang digunakan adalah algoritma ensemble buatan tangan (manual dengan NumPy murni tanpa sklearn) "
+        "Model yang digunakan adalah algoritma ensemble yang "
         "terdiri dari kumpulan **Decision Stump**:"
     )
 
@@ -82,8 +91,12 @@ def tampil():
             "Decision stump adalah pohon keputusan (*decision tree*) sederhana dengan kedalaman tepat 1 tingkat "
             "(memiliki 1 akar dan 2 daun). Stump hanya menguji **satu fitur** terhadap suatu nilai ambang batas (*threshold* $\\theta$):\n"
         )
-        st.latex(r"h(x) = \text{pol} \times \begin{cases} +1, & \text{jika } x[\text{fitur}] > \text{thr} \\ -1, & \text{jika } x[\text{fitur}] \le \text{thr} \end{cases}")
-        st.markdown("di mana $\\text{pol} \\in \\{+1, -1\\}$ adalah arah polaritas keputusan.")
+        st.latex(
+            r"h(x) = \text{pol} \times \begin{cases} +1, & \text{jika } x[\text{fitur}] > \text{thr} \\ -1, & \text{jika } x[\text{fitur}] \le \text{thr} \end{cases}"
+        )
+        st.markdown(
+            "di mana $\\text{pol} \\in \\{+1, -1\\}$ adalah arah polaritas keputusan."
+        )
 
     with col_t2:
         st.markdown(
@@ -92,17 +105,23 @@ def tampil():
             "1. **Mencari Stump Terbaik:** Pada tiap iterasi $t$, cari stump $h_t$ yang meminimalkan galat terbobot $\\epsilon_t$.\n"
             "2. **Menghitung Bobot Suara:** Hitung kekuatan voting $\\alpha_t$:\n"
         )
-        st.latex(r"\alpha_t = \frac{1}{2} \ln \left( \frac{1 - \epsilon_t}{\epsilon_t} \right)")
+        st.latex(
+            r"\alpha_t = \frac{1}{2} \ln \left( \frac{1 - \epsilon_t}{\epsilon_t} \right)"
+        )
         st.markdown(
             "3. **Memperbarui Bobot Sampel:** Bobot sampel yang salah diprediksi dinaikkan, lalu dinormalisasi.\n"
             "4. **Prediksi Akhir Ensemble:** Voting terbobot dari seluruh stump:"
         )
-        st.latex(r"H(x) = \sum_{t=1}^T \alpha_t h_t(x), \quad \hat{y} = \text{sign}(H(x)) = \begin{cases} +1 \text{ (Puas)}, & H(x) > 0 \\ -1 \text{ (Tidak Puas)}, & H(x) \le 0 \end{cases}")
+        st.latex(
+            r"H(x) = \sum_{t=1}^T \alpha_t h_t(x), \quad \hat{y} = \text{sign}(H(x)) = \begin{cases} +1 \text{ (Puas)}, & H(x) > 0 \\ -1 \text{ (Tidak Puas)}, & H(x) \le 0 \end{cases}"
+        )
 
     st.markdown("---")
 
     # Ringkasan Hasil Akhir Model Terpilih (T=67, 17 Fitur)
-    st.subheader(":material/emoji_events: Ringkasan Hasil Evaluasi Model Akhir (T = 67, 17 Fitur)")
+    st.subheader(
+        ":material/emoji_events: Ringkasan Hasil Evaluasi Model Akhir (T = 67, 17 Fitur)"
+    )
     df_konfig = muat_perbandingan_konfig()
     if df_konfig is not None:
         baris_terbaik = df_konfig[(df_konfig["Fitur"] == 17) & (df_konfig["T"] == 67)]
@@ -113,10 +132,25 @@ def tampil():
 
             col_r1, col_r2, col_r3 = st.columns(3)
             with col_r1:
-                st.metric("Akurasi Data Uji (Test Accuracy)", f"{acc_test * 100:.2f}%", help="Persentase tebakan benar pada 20.781 data uji")
+                st.metric(
+                    "Akurasi Data Uji (Test Accuracy)",
+                    f"{acc_test * 100:.2f}%",
+                    help="Persentase tebakan benar pada 20.781 data uji",
+                )
             with col_r2:
-                st.metric("F1-Score Data Uji", f"{f1_test:.4f}", help="Harmonic mean dari presisi dan recall kelas Puas")
+                st.metric(
+                    "F1-Score Data Uji",
+                    f"{f1_test:.4f}",
+                    help="Harmonic mean dari presisi dan recall kelas Puas",
+                )
             with col_r3:
-                st.metric("ROC-AUC Data Uji", f"{auc_test:.4f}", help="Kemampuan diskriminasi model membedakan penumpang puas vs tidak puas")
+                st.metric(
+                    "ROC-AUC Data Uji",
+                    f"{auc_test:.4f}",
+                    help="Kemampuan diskriminasi model membedakan penumpang puas vs tidak puas",
+                )
         else:
-            st.info("Baris konfigurasi Fitur=17, T=67 tidak ditemukan di perbandingan_konfig.csv.", icon=":material/info:")
+            st.info(
+                "Baris konfigurasi Fitur=17, T=67 tidak ditemukan di perbandingan_konfig.csv.",
+                icon=":material/info:",
+            )

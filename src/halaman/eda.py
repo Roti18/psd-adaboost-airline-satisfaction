@@ -57,6 +57,11 @@ def tampil():
         st.pyplot(fig1)
         plt.close(fig1)
 
+        rasio = max(n_train_puas, n_train_tidak) / max(min(n_train_puas, n_train_tidak), 1)
+        status = "seimbang, tidak perlu balancing" if rasio <= 1.5 else "tidak seimbang, perlu balancing"
+        st.metric("Rasio Mayoritas : Minoritas (Data Latih)", f"{rasio:.2f} : 1")
+        st.caption(f"Batas seimbang ≤ 1,5, sehingga data latih dinilai **{status}**.")
+
     # -------------------------------------------------------------------------
     # TAB 2: Korelasi Tiap Fitur dengan Target
     # -------------------------------------------------------------------------

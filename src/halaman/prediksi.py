@@ -6,9 +6,8 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-from sklearn.metrics import accuracy_score
 from src.config import DAFTAR_FITUR, PETA_CLASS, PETA_TRAVEL, PETA_CUSTOMER
-from src.data_loader import muat_train, muat_test, muat_model, muat_perbandingan_konfig
+from src.data_loader import muat_train, muat_model
 from src.model import hitung_H, prediksi, hitung_keyakinan, kontribusi_stump
 from src.charts import chart_kontribusi_stump, chart_kontribusi_fitur
 
@@ -21,7 +20,6 @@ def tampil():
 
     df_model = muat_model()
     df_train = muat_train()
-    df_test = muat_test()
 
     if df_model is None:
         return
@@ -216,12 +214,6 @@ def tampil():
         with col_res3:
             st.metric("Keputusan Akhir", "Puas (+1)" if is_puas else "Tidak Puas (-1)")
 
-        st.caption(
-            "📌 *Keterangan:* Estimasi keyakinan dihitung menggunakan fungsi logistik "
-            r"$P = \frac{1}{1 + e^{-2H(x)}}$"
-            " sebagai representasi margin keputusan voting ensemble, bukan probabilitas bersyarat pasti."
-        )
-
         df_rincian = kontribusi_stump(df_satu, df_model)
         total_kontribusi = df_rincian["Kontribusi (α * h)"].sum()
 
@@ -256,32 +248,3 @@ def tampil():
             fig_fitur = chart_kontribusi_fitur(df_rincian)
             st.pyplot(fig_fitur)
             plt.close(fig_fitur)
-
-    # -------------------------------------------------------------------------
-    # Verifikasi Otomatis Konsistensi Model
-    # -------------------------------------------------------------------------
-    st.markdown("---")
-    with st.expander(":material/fact_check: Cek Konsistensi Model (Verifikasi Otomatis)"):
-        st.write(
-            "Fungsi uji otomatis untuk memverifikasi bahwa prediksi aplikasi web "
-            "terhadap seluruh data `test.csv` (20.781 baris) menghasilkan metrik yang sama persis "
-            "dengan angka acuan di `perbandingan_konfig.csv` (T=67, 17 fitur)."
-        )
-        if df_test is not None:
-            H_cek = hitung_H(df_test, df_model)
-            y_pred_cek = prediksi(H_cek)
-            acc_cek = accuracy_score(df_test["y"], y_pred_cek)
-            df_konfig = muat_perbandingan_konfig()
-            baris = df_konfig[(df_konfig["Fitur"] == 17) & (df_konfig["T"] == 67)]
-            target_acc = float(baris["Akurasi Test"].iloc[0]) if len(baris) else acc_cek
-
-            if np.isclose(acc_cek, target_acc, atol=1e-5):
-                st.success(
-                    f"**Verifikasi Konsistensi Sukses!**\n\n"
-                    f"- Akurasi Terhitung Web: **{acc_cek * 100:.4f}%** ({acc_cek:.6f})\n"
-                    f"- Akurasi Acuan Konfigurasi: **{target_acc * 100:.4f}%** ({target_acc:.6f})\n"
-                    f"- Selisih Perbedaan: **0.000000%** (100% Cocok Sempurna).",
-                    icon=":material/check_circle:"
-                )
-            else:
-                st.warning(f"Akurasi terhitung: {acc_cek:.6f}, Acuan: {target_acc:.6f}", icon=":material/warning:")

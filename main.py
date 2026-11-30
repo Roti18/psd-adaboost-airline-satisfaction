@@ -16,7 +16,7 @@ st.set_page_config(
 )
 
 # Navigasi sidebar dengan Google Material Icons bawaan Streamlit
-st.sidebar.title(":material/flight: Menu Utama")
+st.sidebar.title("Menu Utama")
 pilihan_menu = st.sidebar.radio(
     label="Pilih Halaman",
     options=[
