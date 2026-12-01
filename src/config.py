@@ -8,10 +8,10 @@ from pathlib import Path
 FOLDER_DATA = Path(__file__).resolve().parent.parent / "data"
 
 # Palet warna visualisasi: Hijau = Puas (+1), Merah = Tidak Puas (-1)
-WARNA_PUAS = "#27ae60"        # Hijau cerah untuk Puas
+WARNA_PUAS = "#27ae60"  # Hijau cerah untuk Puas
 WARNA_TIDAK_PUAS = "#e74c3c"  # Merah cerah untuk Netral/Tidak Puas
-WARNA_UTAMA = "#2980b9"       # Biru untuk elemen netral atau fitur terpilih
-WARNA_ABU = "#95a5a6"         # Abu-abu untuk fitur dieliminasi
+WARNA_UTAMA = "#2980b9"  # Biru untuk elemen netral atau fitur terpilih
+WARNA_ABU = "#95a5a6"  # Abu-abu untuk fitur dieliminasi
 WARNA_LATAR = "#f8f9fa"
 
 # Label kelas

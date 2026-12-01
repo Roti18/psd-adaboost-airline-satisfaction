@@ -4,8 +4,10 @@ Halaman 3: Model dan Evaluasi - Tabel stump, bobot alpha, kurva T, evaluasi CV, 
 
 import streamlit as st
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 from src.data_loader import (
+    muat_train,
     muat_model,
     muat_kurva_T,
     muat_hasil_cv,
@@ -220,9 +222,52 @@ def tampil():
     st.markdown("---")
 
     # -------------------------------------------------------------------------
-    # 7. Kesimpulan Kestabilan Bebas Overfitting
+    # 7. Perbandingan Akurasi: Stump Tunggal vs AdaBoost
     # -------------------------------------------------------------------------
-    st.subheader(":material/verified: 7. Kesimpulan Uji Overfitting")
+    st.subheader(":material/compare_arrows: 7. Perbandingan Akurasi Stump Tunggal vs AdaBoost")
+    st.write(
+        "Membandingkan akurasi satu decision stump tanpa boosting dengan ensemble AdaBoost "
+        "pada data uji, validasi silang, dan data latih:"
+    )
+
+    df_train = muat_train()
+    stump_1 = df_model.head(1)
+    stump_1_aturan = (
+        f"{stump_1['fitur'].iloc[0]} {'>' if stump_1['pol'].iloc[0] == 1 else '<='} {stump_1['thr'].iloc[0]}"
+    )
+    acc_stump_test = (prediksi(hitung_H(df_test, stump_1)) == y_true_test).mean()
+
+    baris_banding = [
+        (f"Stump 1 tanpa boosting ({stump_1_aturan}), data test", acc_stump_test),
+        (f"AdaBoost {len(df_model)} stump, data test", metrik["akurasi"]),
+    ]
+    if df_ringkasan_cv is not None:
+        baris_banding.append(
+            ("AdaBoost, rata-rata CV 4-fold", df_ringkasan_cv.loc["Akurasi Validasi", "Rata-rata"])
+        )
+    if df_train is not None:
+        acc_train = (prediksi(hitung_H(df_train, df_model)) == df_train["y"].to_numpy()).mean()
+        baris_banding.append(("AdaBoost, data train", acc_train))
+
+    df_banding = pd.DataFrame(baris_banding, columns=["Model", "Accuracy"])
+    st.dataframe(
+        df_banding.style.format({"Accuracy": lambda v: f"{v * 100:.2f}%"}),
+        use_container_width=True,
+        hide_index=True,
+    )
+    st.info(
+        f"Boosting menaikkan akurasi data uji dari **{acc_stump_test * 100:.2f}%** (satu stump) "
+        f"menjadi **{metrik['akurasi'] * 100:.2f}%** ({len(df_model)} stump), "
+        f"naik **{(metrik['akurasi'] - acc_stump_test) * 100:.2f} poin**.",
+        icon=":material/trending_up:"
+    )
+
+    st.markdown("---")
+
+    # -------------------------------------------------------------------------
+    # 8. Kesimpulan Kestabilan Bebas Overfitting
+    # -------------------------------------------------------------------------
+    st.subheader(":material/verified: 8. Kesimpulan Uji Overfitting")
     if df_konfig is not None:
         baris_final = df_konfig[(df_konfig["Fitur"] == 17) & (df_konfig["T"] == 67)]
         if not baris_final.empty:
