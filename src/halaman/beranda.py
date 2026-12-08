@@ -9,7 +9,7 @@ from src.data_loader import muat_perbandingan_konfig
 
 def tampil():
     """Menampilkan konten lengkap halaman Beranda."""
-    st.title(":material/flight: Prediksi Kepuasan Penumpang Maskapai Penerbangan")
+    st.title(":material/flight: Klasifikasi Kepuasan Penumpang Maskapai Penerbangan")
     st.markdown(
         "**Tugas Kuliah Penambangan Sains Data:** Klasifikasi kepuasan penumpang maskapai "
         "menggunakan algoritma ensemble **AdaBoost** berbasis **Decision Stump**."
@@ -101,7 +101,7 @@ def tampil():
     with col_t2:
         st.markdown(
             "#### Apa itu AdaBoost (Adaptive Boosting)?\n"
-            "AdaBoost melatih rangkaian $T$ decision stump secara sekuensial:\n"
+            "AdaBoost melatih rangkaian $T$ decision stump:\n"
             "1. **Mencari Stump Terbaik:** Pada tiap iterasi $t$, cari stump $h_t$ yang meminimalkan galat terbobot $\\epsilon_t$.\n"
             "2. **Menghitung Bobot Suara:** Hitung kekuatan voting $\\alpha_t$:\n"
         )

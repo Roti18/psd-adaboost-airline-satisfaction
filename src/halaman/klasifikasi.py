@@ -1,5 +1,5 @@
 """
-Halaman 4: Prediksi Kepuasan Penumpang - Form input parameter penumpang individual secara langsung.
+Halaman 4: Klasifikasi Kepuasan Penumpang - Form input parameter penumpang individual secara langsung.
 """
 
 import streamlit as st
@@ -13,9 +13,9 @@ from src.charts import chart_kontribusi_stump, chart_kontribusi_fitur
 
 
 def tampil():
-    """Menampilkan konten lengkap halaman Prediksi melalui input parameter langsung."""
-    st.title(":material/online_prediction: Prediksi Kepuasan Penumpang")
-    st.markdown("Masukkan nilai fitur penumpang untuk menguji prediksi klasifikasi model AdaBoost.")
+    """Menampilkan konten lengkap halaman Klasifikasi melalui input parameter langsung."""
+    st.title(":material/category: Klasifikasi Kepuasan Penumpang")
+    st.markdown("Masukkan nilai fitur penumpang untuk diklasifikasikan oleh model AdaBoost.")
     st.markdown("---")
 
     df_model = muat_model()
@@ -43,7 +43,7 @@ def tampil():
     st.subheader(":material/edit_note: Form Input Parameter Penumpang")
     st.write("Silakan atur parameter profil penerbangan dan nilai kepuasan layanan berikut:")
 
-    with st.form("form_prediksi_penumpang"):
+    with st.form("form_klasifikasi_penumpang"):
         col1, col2, col3 = st.columns(3)
 
         # Kolom 1: Profil Penumpang & Tiket
@@ -163,13 +163,13 @@ def tampil():
                 value=int(medians["Ease_of_Online_booking"])
             )
 
-        tombol_prediksi = st.form_submit_button(
-            "Prediksi Kepuasan Penumpang",
+        tombol_klasifikasi = st.form_submit_button(
+            "Klasifikasikan Penumpang",
             icon=":material/rocket_launch:",
             use_container_width=True
         )
 
-    if tombol_prediksi:
+    if tombol_klasifikasi:
         baris_input = {
             "Online_boarding": input_boarding,
             "Class": PETA_CLASS[input_class],
@@ -193,18 +193,18 @@ def tampil():
         df_satu = pd.DataFrame([baris_input])[DAFTAR_FITUR]
         H_val = hitung_H(df_satu, df_model)[0]
         is_puas = H_val > 0
-        prediksi_teks = "PUAS (Satisfied)" if is_puas else "TIDAK PUAS (Neutral/Dissatisfied)"
+        kelas_teks = "PUAS (Satisfied)" if is_puas else "TIDAK PUAS (Neutral/Dissatisfied)"
 
         _, keyakinan_pct = hitung_keyakinan(np.array([H_val]))
         keyakinan_persen = float(keyakinan_pct[0])
 
         st.markdown("---")
-        st.subheader(":material/assessment: Hasil Prediksi Model")
+        st.subheader(":material/assessment: Hasil Klasifikasi Model")
 
         if is_puas:
-            st.success(f"### Status: {prediksi_teks}", icon=":material/sentiment_satisfied:")
+            st.success(f"### Status: {kelas_teks}", icon=":material/sentiment_satisfied:")
         else:
-            st.error(f"### Status: {prediksi_teks}", icon=":material/sentiment_dissatisfied:")
+            st.error(f"### Status: {kelas_teks}", icon=":material/sentiment_dissatisfied:")
 
         col_res1, col_res2, col_res3 = st.columns(3)
         with col_res1:

@@ -26,7 +26,7 @@ web/
 │       ├── beranda.py
 │       ├── eda.py
 │       ├── model_evaluasi.py
-│       └── prediksi.py
+│       └── klasifikasi.py
 ├── .gitignore
 ├── main.py
 ├── README.md
@@ -96,7 +96,7 @@ web/
 - src/data_loader.py: Memuat file CSV dengan dekorator caching Streamlit dan penanganan berkas hilang.
 - src/model.py: Fungsi inti AdaBoost (hitung_H, prediksi, hitung_keyakinan, kontribusi_stump, hitung_metrik) berbasis NumPy dan Pandas tanpa kode Streamlit.
 - src/charts.py: Fungsi pembuatan grafik Matplotlib murni yang mengembalikan objek figure.
-- src/halaman/: Modul visualisasi antarmuka per halaman (beranda.py, eda.py, model_evaluasi.py, prediksi.py).
+- src/halaman/: Modul visualisasi antarmuka per halaman (beranda.py, eda.py, model_evaluasi.py, klasifikasi.py).
 
 ## Panduan Instalasi dan Penggunaan
 
